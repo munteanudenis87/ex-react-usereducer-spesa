@@ -10,9 +10,14 @@ function App() {
 
     const [addedProducts, setAddedproducts] = useState([]);
 
+    const updateProductQuantity = (name, quantity) => {
+      setAddedproducts(curr => curr.map(prodotto => prodotto.name === name ? {...prodotto, quantity} : prodotto));
+    }
+
     const addToCart = product => {
-      const isProductAdded = addedProducts.some(prodotto => prodotto.name === product.name);
-      if(isProductAdded){
+      const addedProduct = addedProducts.find(prodotto => prodotto.name === product.name);
+      if(addedProduct){
+        updateProductQuantity(addedProduct.name, addedProduct.quantity + 1);
         return;
       }
       setAddedproducts(curr => [...curr, {
@@ -20,6 +25,12 @@ function App() {
         quantity: 1
       }]);
     }
+
+    const removeFromCart = product => {
+      setAddedproducts(curr => curr.filter(prodotto => prodotto.name !== product.name))
+    }
+
+    const total = addedProducts.reduce((acc, prodotto) => acc + (prodotto.price * prodotto.quantity), 0);
 
   return (
     <>
@@ -38,9 +49,11 @@ function App() {
           {addedProducts.map((prodotto, index) => (
             <li key={index}>
               <p>{prodotto.quantity} x {prodotto.name} {prodotto.price}</p>
+              <button onClick={() => removeFromCart(prodotto)}>Rimuovi dal carrello</button>
             </li>
           ))}
         </ul>
+        <h4>Da Pagare: {total} €</h4>
       </>)}
     </>
   )
@@ -70,3 +83,12 @@ export default App
 //  Prezzo
 //  Quantità
 //  Obiettivo: L’utente può aggiungere prodotti al carrello e vedere una lista dei prodotti aggiunti.
+
+//   Milestone 3: Modificare il carrello
+//  Al click successivo del bottone "Aggiungi al carrello", se il prodotto è già presente:
+//  Usa una funzione updateProductQuantity per incrementare la proprietà quantity del prodotto esistente.
+//  Per ogni prodotto nel carrello, aggiungi un bottone "Rimuovi dal carrello":
+//  Al click, usa una funzione removeFromCart per rimuovere il prodotto dal carrello.
+//  Sotto alla lista del carrello, mostra il totale da pagare:
+//  Calcola il totale moltiplicando il prezzo per la quantità di ogni prodotto e somma tutti i risultati.
+//  Obiettivo: Gestire l’aggiunta, la rimozione e il calcolo del totale del carrello in modo dinamico.
